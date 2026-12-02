@@ -10,51 +10,53 @@ class ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Material(
-      color: cs.surface,
-      borderRadius: BorderRadius.circular(18),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => ServiceDetailScreen(service: service),
           ),
         ),
         child: Container(
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: cs.outlineVariant),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
           ),
           child: Row(
             children: [
               Container(
-                height: 46,
-                width: 46,
+                height: 42,
+                width: 42,
                 decoration: BoxDecoration(
                   color: AppColors.orangeSoft,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(service.category.icon,
-                    color: AppColors.orangeDeep, size: 23),
+                child: Icon(
+                  service.category.icon,
+                  color: AppColors.orangeDeep,
+                  size: 21,
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Expanded(
+                        Flexible(
                           child: Text(
                             service.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: -0.1,
+                              letterSpacing: -0.15,
                             ),
                           ),
                         ),
@@ -62,15 +64,17 @@ class ServiceTile extends StatelessWidget {
                           Container(
                             margin: const EdgeInsets.only(left: 6),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.orange.withValues(alpha: 0.12),
+                              color: AppColors.orangeSoft,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Text(
                               'Populer',
                               style: TextStyle(
-                                fontSize: 8.5,
+                                fontSize: 7.5,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.orangeDeep,
                               ),
@@ -83,26 +87,29 @@ class ServiceTile extends StatelessWidget {
                       service.subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: cs.onSurfaceVariant,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.inkSoft,
                       ),
                     ),
                     const SizedBox(height: 5),
                     Row(
                       children: [
-                        Icon(Icons.apartment,
-                            size: 11, color: cs.onSurfaceVariant),
+                        const Icon(
+                          Icons.apartment_rounded,
+                          size: 11,
+                          color: AppColors.inkMuted,
+                        ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             service.opd,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.5,
+                            style: const TextStyle(
+                              fontSize: 9.5,
                               fontWeight: FontWeight.w600,
-                              color: cs.onSurfaceVariant,
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ),
@@ -111,9 +118,20 @@ class ServiceTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
-              Icon(Icons.chevron_right_rounded,
-                  color: cs.onSurfaceVariant, size: 22),
+              const SizedBox(width: 4),
+              Container(
+                height: 26,
+                width: 26,
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.orange,
+                  size: 18,
+                ),
+              ),
             ],
           ),
         ),

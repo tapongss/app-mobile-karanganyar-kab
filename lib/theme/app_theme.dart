@@ -2,23 +2,41 @@ import 'package:flutter/material.dart';
 
 /// Palet warna utama aplikasi, mengikuti desain Figma "krakab".
 class AppColors {
-  static const orange = Color(0xFFFF7733);
-  static const orangeDeep = Color(0xFFEF5A16);
+  static const orange = Color(0xFFFF7A2F);
+  static const orangeDeep = Color(0xFFF05A14);
+  static const orangeBright = Color(0xFFFF9B5C);
   static const orangeSoft = Color(0xFFFFE9DE);
   static const peach = Color(0xFFFFF5EF);
+  static const cream = Color(0xFFFFF8F3);
   static const ink = Color(0xFF1E1E24);
   static const inkSoft = Color(0xFF76767F);
+  static const inkMuted = Color(0xFF9A9AA3);
   static const line = Color(0xFFECECF1);
+  static const cardBorder = Color(0xFFEDEDF2);
   static const bg = Color(0xFFF8F8FB);
   static const green = Color(0xFF2FA36B);
+  static const greenSoft = Color(0xFFE9F8F0);
   static const blue = Color(0xFF3D7BF7);
+  static const blueSoft = Color(0xFFEAF1FE);
   static const purple = Color(0xFF7A5AF8);
   static const amber = Color(0xFFF5A623);
+  static const red = Color(0xFFF04438);
+  static const redSoft = Color(0xFFFFECEA);
+  static const pink = Color(0xFFE2558F);
+  static const pinkSoft = Color(0xFFFFEDF4);
+  static const navy = Color(0xFF2B2B33);
 
   static const headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [Color(0xFFFF8A4C), orange, Color(0xFFF4631F)],
+  );
+
+  /// Gradien header versi mobile Figma (lebih terang di kiri atas).
+  static const heroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFFA76B), Color(0xFFFF8236), Color(0xFFF9691C)],
   );
 }
 

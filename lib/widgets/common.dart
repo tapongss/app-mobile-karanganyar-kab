@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -211,6 +213,173 @@ class EmptyState extends StatelessWidget {
 }
 
 /// Ikon layanan berbentuk kotak membulat dengan label di bawahnya.
+/// Lambang ringkas Kabupaten Karanganyar untuk splash & login.
+///
+/// Bentuknya dibuat mendekati lambang asli (perisai hijau, pita kuning,
+/// dan bintang). Ganti dengan aset resmi bila sudah tersedia.
+class RegencyMark extends StatelessWidget {
+  final double size;
+  final bool withCard;
+
+  const RegencyMark({super.key, this.size = 28, this.withCard = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final mark = CustomPaint(
+      size: Size(size, size),
+      painter: const _RegencyCrestPainter(),
+    );
+    if (!withCard) return mark;
+    return Container(
+      height: size * 1.12,
+      width: size * 1.12,
+      padding: EdgeInsets.all(size * 0.12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size * 0.3),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.10),
+            blurRadius: size * 0.35,
+            offset: Offset(0, size * 0.12),
+          ),
+        ],
+      ),
+      child: const CustomPaint(painter: _RegencyCrestPainter()),
+    );
+  }
+}
+
+class _RegencyCrestPainter extends CustomPainter {
+  const _RegencyCrestPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final shield = Path()
+      ..moveTo(w * 0.10, h * 0.10)
+      ..lineTo(w * 0.90, h * 0.10)
+      ..lineTo(w * 0.90, h * 0.50)
+      ..cubicTo(w * 0.90, h * 0.74, w * 0.70, h * 0.88, w * 0.50, h * 0.97)
+      ..cubicTo(w * 0.30, h * 0.88, w * 0.10, h * 0.74, w * 0.10, h * 0.50)
+      ..close();
+
+    canvas.save();
+    canvas.clipPath(shield);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h * 0.34),
+      Paint()..color = const Color(0xFF2FA36B),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, h * 0.34, w, h * 0.25),
+      Paint()..color = const Color(0xFFFFC24B),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, h * 0.59, w, h * 0.41),
+      Paint()..color = const Color(0xFF3D7BF7),
+    );
+
+    final star = Path();
+    final center = Offset(w * 0.5, h * 0.27);
+    final radius = w * 0.14;
+    for (var i = 0; i < 10; i++) {
+      final angle = -math.pi / 2 + i * math.pi / 5;
+      final r = i.isEven ? radius : radius * 0.44;
+      final point = Offset(
+        center.dx + math.cos(angle) * r,
+        center.dy + math.sin(angle) * r,
+      );
+      if (i == 0) {
+        star.moveTo(point.dx, point.dy);
+      } else {
+        star.lineTo(point.dx, point.dy);
+      }
+    }
+    star.close();
+    canvas.drawPath(star, Paint()..color = Colors.white);
+    canvas.restore();
+
+    canvas.drawPath(
+      shield,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.055
+        ..strokeJoin = StrokeJoin.round
+        ..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Header gradien oranye dengan tepi bawah bergelombang, dipakai di
+/// splash-login, beranda, dan layanan.
+class OrangeWaveHeader extends StatelessWidget {
+  final double height;
+  final Widget child;
+
+  const OrangeWaveHeader({
+    super.key,
+    required this.height,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipPath(
+      clipper: const _WaveHeaderClipper(),
+      child: Container(
+        height: height,
+        width: double.infinity,
+        decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+        child: Stack(
+          children: [
+            Positioned(top: -78, right: -56, child: _blob(200, 0.12)),
+            Positioned(top: 54, right: 20, child: _blob(62, 0.07)),
+            Positioned(bottom: 26, left: -80, child: _blob(190, 0.09)),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _blob(double size, double opacity) => Container(
+        height: size,
+        width: size,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: opacity),
+          shape: BoxShape.circle,
+        ),
+      );
+}
+
+class _WaveHeaderClipper extends CustomClipper<Path> {
+  const _WaveHeaderClipper();
+
+  @override
+  Path getClip(Size size) {
+    return Path()
+      ..lineTo(0, size.height - 30)
+      ..cubicTo(
+        size.width * 0.20,
+        size.height + 16,
+        size.width * 0.58,
+        size.height - 2,
+        size.width,
+        size.height - 52,
+      )
+      ..lineTo(size.width, 0)
+      ..lineTo(0, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
 class ServiceIconTile extends StatelessWidget {
   final IconData icon;
   final String label;
