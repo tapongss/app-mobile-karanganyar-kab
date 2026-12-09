@@ -53,8 +53,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(() =>
-            _error = 'Tidak dapat masuk saat ini. Periksa koneksi Anda.');
+        setState(
+            () => _error = 'Tidak dapat masuk saat ini. Periksa koneksi Anda.');
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -111,203 +111,205 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: false,
-      body: Stack(
-        children: [
-          OrangeWaveHeader(
-            height: headerHeight,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(22, topInset + 18, 22, 36),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _LanguageToggle(onEnglish: _showEnglishInfo),
-                  ),
-                  const Spacer(),
-                  const Text(
-                    'Selamat Datang,\nwarga Karanganyar!',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 25,
-                      height: 1.14,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
+      body: SizedBox.expand(
+        child: Stack(
+          children: [
+            OrangeHeader(
+              height: headerHeight,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(22, topInset + 18, 22, 36),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _LanguageToggle(onEnglish: _showEnglishInfo),
                     ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    'Satu akun untuk semua layanan Karanganyar.',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 11.5,
-                      height: 1.4,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned.fill(
-            top: cardTop,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(28)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.07),
-                    blurRadius: 26,
-                    offset: const Offset(0, -6),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(28)),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final padding =
-                        EdgeInsets.fromLTRB(22, 22, 22, 22 + bottomInset);
-                    return SingleChildScrollView(
-                      padding: padding,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: math.max(
-                            0,
-                            constraints.maxHeight - padding.vertical,
-                          ),
-                        ),
-                        child: IntrinsicHeight(
-                          child: Form(
-                            key: _formKey,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _SegmentedTabs(onRegister: _openRegister),
-                                const SizedBox(height: 24),
-                                const _FieldLabel('NIK atau Email'),
-                                const SizedBox(height: 7),
-                                TextFormField(
-                                  controller: _identifier,
-                                  textInputAction: TextInputAction.next,
-                                  autocorrect: false,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  decoration: _inputDecoration(
-                                    hint: 'Masukkan NIK atau Email',
-                                    icon: Icons.person_outline_rounded,
-                                  ),
-                                  validator: (v) =>
-                                      (v == null || v.trim().isEmpty)
-                                          ? 'NIK atau email wajib diisi.'
-                                          : null,
-                                ),
-                                const SizedBox(height: 14),
-                                const _FieldLabel('Kata Sandi'),
-                                const SizedBox(height: 7),
-                                TextFormField(
-                                  controller: _password,
-                                  obscureText: _obscure,
-                                  textInputAction: TextInputAction.done,
-                                  onFieldSubmitted: (_) => _submit(),
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  decoration: _inputDecoration(
-                                    hint: 'Masukkan Kata sandi',
-                                    icon: Icons.lock_outline_rounded,
-                                    suffix: IconButton(
-                                      onPressed: () => setState(
-                                          () => _obscure = !_obscure),
-                                      icon: Icon(
-                                        _obscure
-                                            ? Icons.visibility_outlined
-                                            : Icons.visibility_off_outlined,
-                                        size: 16,
-                                        color: AppColors.inkMuted,
-                                      ),
-                                      splashRadius: 18,
-                                      padding: EdgeInsets.zero,
-                                    ),
-                                  ),
-                                  validator: (v) => (v == null || v.isEmpty)
-                                      ? 'Kata sandi wajib diisi.'
-                                      : null,
-                                ),
-                                const SizedBox(height: 2),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton(
-                                    onPressed: _forgotPassword,
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: AppColors.orangeDeep,
-                                      minimumSize: const Size(0, 28),
-                                      padding: EdgeInsets.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      textStyle: const TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    child: const Text('Lupa kata sandi?'),
-                                  ),
-                                ),
-                                if (_error != null) ...[
-                                  const SizedBox(height: 8),
-                                  _ErrorBox(message: _error!),
-                                ],
-                                const SizedBox(height: 10),
-                                SizedBox(
-                                  height: 44,
-                                  child: FilledButton(
-                                    onPressed: _loading ? null : _submit,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: AppColors.orange,
-                                      foregroundColor: Colors.white,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(9),
-                                      ),
-                                      textStyle: const TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    child: _loading
-                                        ? const SizedBox(
-                                            height: 18,
-                                            width: 18,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
-                                            ),
-                                          )
-                                        : const Text('Masuk'),
-                                  ),
-                                ),
-                                const Spacer(),
-                                const SizedBox(height: 26),
-                                const _PrivacyNote(),
-                              ],
-                            ),
-                          ),
-                        ),
+                    const Spacer(),
+                    const Text(
+                      'Selamat Datang,\nwarga Karanganyar!',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 25,
+                        height: 1.14,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      'Satu akun untuk semua layanan Karanganyar.',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 11.5,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
+            Positioned.fill(
+              top: cardTop,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(28)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.07),
+                      blurRadius: 26,
+                      offset: const Offset(0, -6),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(28)),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final padding =
+                          EdgeInsets.fromLTRB(22, 22, 22, 22 + bottomInset);
+                      return SingleChildScrollView(
+                        padding: padding,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: math.max(
+                              0,
+                              constraints.maxHeight - padding.vertical,
+                            ),
+                          ),
+                          child: IntrinsicHeight(
+                            child: Form(
+                              key: _formKey,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _SegmentedTabs(onRegister: _openRegister),
+                                  const SizedBox(height: 24),
+                                  const _FieldLabel('Username atau Email'),
+                                  const SizedBox(height: 7),
+                                  TextFormField(
+                                    controller: _identifier,
+                                    textInputAction: TextInputAction.next,
+                                    autocorrect: false,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    decoration: _inputDecoration(
+                                      hint: 'Masukkan username atau email',
+                                      icon: Icons.person_outline_rounded,
+                                    ),
+                                    validator: (v) =>
+                                        (v == null || v.trim().isEmpty)
+                                            ? 'Username atau email wajib diisi.'
+                                            : null,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const _FieldLabel('Kata Sandi'),
+                                  const SizedBox(height: 7),
+                                  TextFormField(
+                                    controller: _password,
+                                    obscureText: _obscure,
+                                    textInputAction: TextInputAction.done,
+                                    onFieldSubmitted: (_) => _submit(),
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    decoration: _inputDecoration(
+                                      hint: 'Masukkan Kata sandi',
+                                      icon: Icons.lock_outline_rounded,
+                                      suffix: IconButton(
+                                        onPressed: () => setState(
+                                            () => _obscure = !_obscure),
+                                        icon: Icon(
+                                          _obscure
+                                              ? Icons.visibility_outlined
+                                              : Icons.visibility_off_outlined,
+                                          size: 16,
+                                          color: AppColors.inkMuted,
+                                        ),
+                                        splashRadius: 18,
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                    ),
+                                    validator: (v) => (v == null || v.isEmpty)
+                                        ? 'Kata sandi wajib diisi.'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton(
+                                      onPressed: _forgotPassword,
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: AppColors.orangeDeep,
+                                        minimumSize: const Size(0, 28),
+                                        padding: EdgeInsets.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        textStyle: const TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      child: const Text('Lupa kata sandi?'),
+                                    ),
+                                  ),
+                                  if (_error != null) ...[
+                                    const SizedBox(height: 8),
+                                    _ErrorBox(message: _error!),
+                                  ],
+                                  const SizedBox(height: 10),
+                                  SizedBox(
+                                    height: 44,
+                                    child: FilledButton(
+                                      onPressed: _loading ? null : _submit,
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: AppColors.orange,
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(9),
+                                        ),
+                                        textStyle: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      child: _loading
+                                          ? const SizedBox(
+                                              height: 18,
+                                              width: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          : const Text('Masuk'),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  const SizedBox(height: 26),
+                                  const _PrivacyNote(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -329,11 +331,9 @@ class _LoginScreenState extends State<LoginScreen> {
         fontWeight: FontWeight.w400,
       ),
       prefixIcon: Icon(icon, size: 17, color: AppColors.inkMuted),
-      prefixIconConstraints:
-          const BoxConstraints(minWidth: 38, minHeight: 38),
+      prefixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 38),
       suffixIcon: suffix,
-      suffixIconConstraints:
-          const BoxConstraints(minWidth: 38, minHeight: 38),
+      suffixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 38),
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
       border: const OutlineInputBorder(
         borderRadius: radius,

@@ -154,7 +154,7 @@ class _CatalogHeader extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          OrangeWaveHeader(
+          OrangeHeader(
             height: headerHeight,
             child: Padding(
               padding: EdgeInsets.fromLTRB(18, topInset + 18, 18, 56),

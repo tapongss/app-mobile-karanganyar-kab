@@ -5,11 +5,8 @@ import '../data/catalog_data.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils.dart';
-import '../widgets/common.dart';
 import '../widgets/news_card.dart';
-import '../widgets/portal_tile.dart';
 import 'complaint_screen.dart';
-import 'data_screen.dart';
 import 'news_detail_screen.dart';
 import 'offices_screen.dart';
 import 'portal_screen.dart';
@@ -168,76 +165,151 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openEmergency(BuildContext context) {
+    const numbers = <(String, String, String)>[
+      ('112', 'Nomor darurat nasional', '112'),
+      ('110', 'Kepolisian', '110'),
+      ('113', 'Pemadam kebakaran', '113'),
+      ('118', 'Ambulans / gawat darurat', '118'),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  height: 4,
+                  width: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.line,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Layanan Darurat',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Ketuk nomor untuk langsung menghubungi.',
+                style: TextStyle(fontSize: 10.5, color: AppColors.inkSoft),
+              ),
+              const SizedBox(height: 12),
+              for (final n in numbers)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    height: 38,
+                    width: 38,
+                    decoration: BoxDecoration(
+                      color: AppColors.greenSoft,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(Icons.call_rounded,
+                        color: AppColors.green, size: 18),
+                  ),
+                  title: Text(
+                    n.$1,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: Text(
+                    n.$2,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.inkSoft,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.inkMuted,
+                    size: 18,
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    openUrl(context, 'tel:${n.$3}');
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   List<_GridItem> _gridItems(BuildContext context) => [
         _GridItem(
-          icon: Icons.grid_view_rounded,
-          label: 'Layanan Publik',
-          color: AppColors.orangeDeep,
-          background: AppColors.orangeSoft,
-          onTap: () => onCategory(null),
+          icon: Icons.groups_rounded,
+          label: 'Kependudukan',
+          color: const Color(0xFF2F6BFF),
+          onTap: () => onCategory(ServiceCategory.kependudukan),
         ),
         _GridItem(
-          icon: Icons.campaign_outlined,
-          label: 'Aduan Warga',
-          color: AppColors.red,
-          background: AppColors.redSoft,
+          icon: Icons.description_outlined,
+          label: 'Perizinan',
+          color: const Color(0xFFE8A23C),
+          onTap: () => onCategory(ServiceCategory.perizinan),
+        ),
+        _GridItem(
+          icon: Icons.monitor_heart_outlined,
+          label: 'Kesehatan',
+          color: const Color(0xFFF2547D),
+          onTap: () => onCategory(ServiceCategory.kesehatan),
+        ),
+        _GridItem(
+          icon: Icons.receipt_long_outlined,
+          label: 'Pajak',
+          color: const Color(0xFF5B5B66),
+          onTap: () => onCategory(ServiceCategory.pajak),
+        ),
+        _GridItem(
+          icon: Icons.chat_bubble_outline_rounded,
+          label: 'Pengaduan',
+          color: const Color(0xFFE040A0),
           onTap: () => _push(context, const ComplaintScreen()),
         ),
         _GridItem(
-          icon: Icons.account_balance_outlined,
-          label: 'Perangkat Daerah',
-          color: AppColors.blue,
-          background: AppColors.blueSoft,
-          onTap: () => _push(context, OfficesScreen(offices: offices)),
+          icon: Icons.call_outlined,
+          label: 'Layanan Darurat',
+          color: const Color(0xFF35B24A),
+          onTap: () => _openEmergency(context),
         ),
         _GridItem(
-          icon: Icons.article_outlined,
-          label: 'Berita',
-          color: AppColors.green,
-          background: AppColors.greenSoft,
+          icon: Icons.newspaper_outlined,
+          label: 'Berita Daerah',
+          color: const Color(0xFF7A8A2E),
           onTap: () => onNavigateTab(3),
         ),
         _GridItem(
-          icon: Icons.calendar_month_outlined,
-          label: 'Agenda Daerah',
-          color: AppColors.purple,
-          background: const Color(0xFFF1EDFE),
-          onTap: () => onNavigateTab(2),
+          icon: Icons.diversity_3_rounded,
+          label: 'Pemberdayaan Saya',
+          color: AppColors.orange,
+          onTap: () => _push(context, const PortalScreen()),
         ),
         _GridItem(
-          icon: Icons.folder_shared_outlined,
-          label: 'PPID',
-          color: AppColors.amber,
-          background: const Color(0xFFFFF4DE),
-          onTap: () => openUrl(context, ppidUrl),
-        ),
-        _GridItem(
-          icon: Icons.bar_chart_rounded,
-          label: 'Data & Statistik',
-          color: const Color(0xFF0E9F9A),
-          background: const Color(0xFFE4F7F6),
-          onTap: () => _push(context, const DataScreen()),
-        ),
-        _GridItem(
-          icon: Icons.person_outline_rounded,
-          label: 'Profil Saya',
+          icon: Icons.map_outlined,
+          label: 'Peta dan Fasilitas',
           color: AppColors.pink,
-          background: AppColors.pinkSoft,
-          onTap: () => onNavigateTab(4),
-        ),
-        _GridItem(
-          icon: Icons.apps_rounded,
-          label: 'Semua Layanan',
-          color: AppColors.navy,
-          background: const Color(0xFFF0F0F4),
-          onTap: () => onCategory(null),
+          onTap: () => _push(context, OfficesScreen(offices: offices)),
         ),
       ];
 
   @override
   Widget build(BuildContext context) {
-    final popular = services.where((s) => s.popular).toList();
-
     return ColoredBox(
       color: Colors.white,
       child: ListView(
@@ -248,142 +320,95 @@ class HomeScreen extends StatelessWidget {
             onProfile: () => onNavigateTab(4),
             grid: _ServiceGrid(items: _gridItems(context)),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 18),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: _PopularSearches(
               onSelected: (q) => _openSearch(context, initialQuery: q),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _PromoCard(
-                    title: 'Si KARA',
-                    subtitle: 'Asisten warga\nKaranganyar',
-                    icon: Icons.smart_toy_outlined,
-                    background: AppColors.cream,
-                    accent: AppColors.orangeDeep,
-                    onTap: () => _openSiKara(context),
-                  ),
+                  child: _SiKaraCard(onTap: () => _openSiKara(context)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _PromoCard(
-                    title: 'Cek Fakta',
-                    subtitle: 'Verifikasi\ninformasi publik',
-                    icon: Icons.fact_check_outlined,
-                    background: AppColors.greenSoft,
-                    accent: AppColors.green,
-                    onTap: () => openUrl(context, portalUrl),
+                  child: _FactCheckCard(
+                    onTap: () => openUrl(context, ppidUrl),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: _AnniversaryBanner(
               onTap: () => openUrl(context, portalUrl),
             ),
           ),
-          _HomeSectionHeader(
-            title: 'Berita Terbaru',
-            actionLabel: 'Lihat semua',
-            onAction: () => onNavigateTab(3),
-          ),
-          SizedBox(
-            height: 228,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              itemCount: newsItems.length.clamp(0, 5),
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (_, i) => NewsCard(
-                item: newsItems[i],
-                width: 236,
-                compact: true,
-                onTap: () => _push(
-                  context,
-                  NewsDetailScreen(item: newsItems[i]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 22, 18, 10),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Berita Terbaru',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.25,
+                    ),
+                  ),
                 ),
-              ),
+                GestureDetector(
+                  onTap: () => onNavigateTab(3),
+                  behavior: HitTestBehavior.opaque,
+                  child: const Row(
+                    children: [
+                      Text(
+                        'Lihat semua',
+                        style: TextStyle(
+                          color: AppColors.orange,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(width: 1),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.orange,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-          _HomeSectionHeader(
-            title: 'Agenda Pimpinan Daerah',
-            actionLabel: 'Lihat semua',
-            onAction: () => onNavigateTab(2),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Column(
               children: [
-                for (var i = 0; i < agendaItems.length.clamp(0, 3); i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  AgendaCard(item: agendaItems[i]),
+                for (var i = 0; i < newsItems.length.clamp(0, 2); i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  _FeatureNewsCard(
+                    item: newsItems[i],
+                    onTap: () => _push(
+                      context,
+                      NewsDetailScreen(item: newsItems[i]),
+                    ),
+                  ),
                 ],
               ],
             ),
           ),
-          const _HomeSectionHeader(title: 'Suara Masyarakat'),
-          _ComplaintCard(
-            onTap: () => _push(context, const ComplaintScreen()),
-          ),
-          if (popular.isNotEmpty) ...[
-            _HomeSectionHeader(
-              title: 'Layanan Paling Dicari',
-              actionLabel: 'Semua layanan',
-              onAction: () => onCategory(null),
-            ),
-            SizedBox(
-              height: 100,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                itemCount: popular.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (_, i) => _PopularServiceCard(
-                  service: popular[i],
-                  onTap: () => _push(
-                    context,
-                    ServiceDetailScreen(service: popular[i]),
-                  ),
-                ),
-              ),
-            ),
-          ],
-          const _PortalSection(),
           const SizedBox(height: 26),
-          Center(
-            child: Column(
-              children: [
-                const RegencyMark(size: 24),
-                const SizedBox(height: 8),
-                const Text(
-                  'Pemerintah Kabupaten Karanganyar',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.inkSoft,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Sesarengan Mbangun Karanganyar',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    color: AppColors.inkMuted.withValues(alpha: 0.9),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
         ],
       ),
     );
@@ -394,14 +419,12 @@ class _GridItem {
   final IconData icon;
   final String label;
   final Color color;
-  final Color background;
   final VoidCallback onTap;
 
   const _GridItem({
     required this.icon,
     required this.label,
     required this.color,
-    required this.background,
     required this.onTap,
   });
 }
@@ -420,146 +443,164 @@ class _HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    const overlap = 58.0;
-    const gridHeight = 256.0;
-    final headerHeight = topInset + 188.0;
+    const cardTop = 148.0;
+    const cardHeight = 248.0;
+    final headerHeight = topInset + 196.0;
 
     return SizedBox(
-      height: headerHeight + gridHeight - overlap,
+      height: topInset + cardTop + cardHeight,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          OrangeWaveHeader(
+          Container(
             height: headerHeight,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(18, topInset + 14, 18, 62),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
+            width: double.infinity,
+            clipBehavior: Clip.hardEdge,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF97316), Color(0xFFFF9448)],
+              ),
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  right: -54,
+                  top: -70,
+                  child: Container(
+                    height: 210,
+                    width: 210,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: -70,
+                  bottom: -90,
+                  child: Container(
+                    height: 190,
+                    width: 190,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(18, topInset + 20, 18, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      GestureDetector(
-                        onTap: onProfile,
-                        child: Container(
-                          height: 44,
-                          width: 44,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.38),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.person_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'SELAMAT DATANG',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.78),
-                                fontSize: 8,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.3,
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: onProfile,
+                            child: Container(
+                              height: 44,
+                              width: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.24),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.person_rounded,
+                                color: Colors.white,
+                                size: 26,
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            ValueListenableBuilder<String>(
-                              valueListenable: AppSettings.userName,
-                              builder: (_, name, __) {
-                                final clean = name.trim();
-                                final first = clean.isEmpty
-                                    ? 'Warga'
-                                    : clean.split(RegExp(r'\s+')).first;
-                                return Text(
-                                  'Halo, $first!',
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ValueListenableBuilder<String>(
+                                  valueListenable: AppSettings.userName,
+                                  builder: (_, name, __) {
+                                    final clean = name.trim();
+                                    final first = clean.isEmpty
+                                        ? 'Warga'
+                                        : clean.split(RegExp(r'\s+')).first;
+                                    return Text(
+                                      'Halo, $first!',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.3,
+                                      ),
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'Ada yang bisa kami bantu?',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.3,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.92),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
                                   ),
-                                );
-                              },
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        height: 34,
-                        width: 34,
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
+                      const SizedBox(height: 16),
+                      Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: onSearch,
+                          child: Container(
+                            height: 46,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            child: const Row(
+                              children: [
+                                Icon(
+                                  Icons.search_rounded,
+                                  color: AppColors.inkMuted,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 9),
+                                Expanded(
+                                  child: Text(
+                                    'Cari layanan, informasi, atau fasilitas',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: AppColors.inkMuted,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        child: const RegencyMark(size: 22),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: onSearch,
-                      child: Container(
-                        height: 44,
-                        padding: const EdgeInsets.symmetric(horizontal: 13),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.search_rounded,
-                              color: AppColors.inkMuted,
-                              size: 19,
-                            ),
-                            const SizedBox(width: 8),
-                            const Expanded(
-                              child: Text(
-                                'Cari layanan atau informasi',
-                                style: TextStyle(
-                                  color: AppColors.inkMuted,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              height: 18,
-                              width: 1,
-                              color: AppColors.line,
-                            ),
-                            const SizedBox(width: 9),
-                            const Icon(
-                              Icons.tune_rounded,
-                              color: AppColors.orange,
-                              size: 17,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           Positioned(
-            left: 16,
-            right: 16,
-            top: headerHeight - overlap,
+            left: 18,
+            right: 18,
+            top: topInset + cardTop,
             child: grid,
           ),
         ],
@@ -575,15 +616,15 @@ class _ServiceGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 256,
-      padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+      height: 248,
+      padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.07),
-            blurRadius: 26,
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 22,
             offset: const Offset(0, 10),
           ),
         ],
@@ -592,10 +633,10 @@ class _ServiceGrid extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 4,
-          mainAxisExtent: 68,
+          crossAxisCount: 4,
+          mainAxisSpacing: 2,
+          crossAxisSpacing: 2,
+          mainAxisExtent: 74,
         ),
         itemCount: items.length,
         itemBuilder: (_, i) {
@@ -606,16 +647,8 @@ class _ServiceGrid extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  height: 36,
-                  width: 36,
-                  decoration: BoxDecoration(
-                    color: item.background,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(item.icon, color: item.color, size: 18),
-                ),
-                const SizedBox(height: 6),
+                Icon(item.icon, color: item.color, size: 29),
+                const SizedBox(height: 7),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Text(
@@ -624,8 +657,8 @@ class _ServiceGrid extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 9,
-                      height: 1.15,
+                      fontSize: 9.8,
+                      height: 1.2,
                       fontWeight: FontWeight.w600,
                       color: AppColors.ink,
                     ),
@@ -644,7 +677,11 @@ class _PopularSearches extends StatelessWidget {
   final ValueChanged<String> onSelected;
   const _PopularSearches({required this.onSelected});
 
-  static const _terms = ['KTP', 'Izin Usaha', 'Aduan', 'Pajak', 'Kesehatan'];
+  static const _terms = <(String, String)>[
+    ('Persyaratan KTP', 'KTP'),
+    ('Bayar BPHTB', 'BPHTB'),
+    ('Izin Usaha', 'Izin Usaha'),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -655,16 +692,16 @@ class _PopularSearches extends StatelessWidget {
           children: [
             const Icon(
               Icons.local_fire_department_rounded,
-              size: 15,
+              size: 16,
               color: AppColors.orange,
             ),
             const SizedBox(width: 5),
             Text(
               'Pencarian Populer',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: AppColors.ink.withValues(alpha: 0.9),
+                color: AppColors.ink.withValues(alpha: 0.92),
               ),
             ),
           ],
@@ -676,25 +713,36 @@ class _PopularSearches extends StatelessWidget {
           children: [
             for (final term in _terms)
               Material(
-                color: AppColors.cream,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
-                  onTap: () => onSelected(term),
+                  onTap: () => onSelected(term.$2),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 11, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: AppColors.cardBorder),
                     ),
-                    child: Text(
-                      term,
-                      style: const TextStyle(
-                        fontSize: 9.8,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.inkSoft,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.search_rounded,
+                          size: 13,
+                          color: AppColors.inkMuted,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          term.$1,
+                          style: const TextStyle(
+                            fontSize: 9.8,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -706,75 +754,148 @@ class _PopularSearches extends StatelessWidget {
   }
 }
 
-class _PromoCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color background;
-  final Color accent;
+class _SiKaraCard extends StatelessWidget {
   final VoidCallback onTap;
-
-  const _PromoCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.background,
-    required this.accent,
-    required this.onTap,
-  });
+  const _SiKaraCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: background,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          height: 108,
-          padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
+          height: 124,
           decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFF6EF), Color(0xFFFFDCC0)],
+            ),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: accent.withValues(alpha: 0.14)),
+            border: Border.all(
+              color: AppColors.orange.withValues(alpha: 0.22),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  Container(
-                    height: 30,
-                    width: 30,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Icon(icon, color: accent, size: 17),
-                  ),
-                  const Spacer(),
-                  Icon(Icons.arrow_outward_rounded, color: accent, size: 14),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
+              Positioned(
+                right: 2,
+                bottom: 6,
+                child: Icon(
+                  Icons.smart_toy_rounded,
+                  size: 64,
+                  color: AppColors.orange.withValues(alpha: 0.88),
                 ),
               ),
-              const SizedBox(height: 2),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 11, 6, 11),
+                child: SizedBox(
+                  width: 96,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Chat dengan\nSi KARA',
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.orangeDeep,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Teman warga menjawab pertanyaan publik di Karanganyar.',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 8,
+                          height: 1.3,
+                          color: AppColors.inkSoft,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.orange),
+                        ),
+                        child: const Text(
+                          'Chat Now',
+                          style: TextStyle(
+                            fontSize: 7.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.orange,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FactCheckCard extends StatelessWidget {
+  final VoidCallback onTap;
+  const _FactCheckCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.cream,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          height: 124,
+          padding: const EdgeInsets.fromLTRB(12, 13, 12, 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.orange.withValues(alpha: 0.18),
+            ),
+          ),
+          child: const Column(
+            children: [
+              Icon(
+                Icons.verified_user_rounded,
+                color: AppColors.green,
+                size: 36,
+              ),
+              SizedBox(height: 8),
               Text(
-                subtitle,
+                'Cek Fakta Daerah',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.orangeDeep,
+                ),
+              ),
+              SizedBox(height: 3),
+              Text(
+                'Publikasi informasi yang benar untuk warga.',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 9.3,
-                  height: 1.25,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 8,
+                  height: 1.3,
                   color: AppColors.inkSoft,
                   fontWeight: FontWeight.w500,
                 ),
@@ -795,19 +916,19 @@ class _AnniversaryBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          height: 96,
+          height: 98,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [Color(0xFFF05A14), Color(0xFFFF8A3D)],
             ),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Stack(
             children: [
@@ -836,7 +957,7 @@ class _AnniversaryBanner extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Row(
                   children: [
                     Container(
@@ -844,7 +965,7 @@ class _AnniversaryBanner extends StatelessWidget {
                       width: 58,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(15),
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.28),
                         ),
@@ -874,17 +995,19 @@ class _AnniversaryBanner extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 13),
+                    const SizedBox(width: 12),
                     const Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Hari Jadi ke-109',
+                            'Selamat Hari Jadi ke-109',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 13.5,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.2,
                             ),
@@ -894,11 +1017,11 @@ class _AnniversaryBanner extends StatelessWidget {
                             'Kabupaten Karanganyar',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 10,
+                              fontSize: 9.5,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          SizedBox(height: 6),
+                          SizedBox(height: 5),
                           Row(
                             children: [
                               Flexible(
@@ -908,12 +1031,12 @@ class _AnniversaryBanner extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white70,
-                                    fontSize: 8.5,
+                                    fontSize: 8,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 4),
+                              SizedBox(width: 3),
                               Icon(
                                 Icons.chevron_right_rounded,
                                 color: Colors.white,
@@ -935,216 +1058,108 @@ class _AnniversaryBanner extends StatelessWidget {
   }
 }
 
-class _HomeSectionHeader extends StatelessWidget {
-  final String title;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  const _HomeSectionHeader({
-    required this.title,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 22, 18, 11),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.25,
-              ),
-            ),
-          ),
-          if (actionLabel != null)
-            GestureDetector(
-              onTap: onAction,
-              behavior: HitTestBehavior.opaque,
-              child: Row(
-                children: [
-                  Text(
-                    actionLabel!,
-                    style: const TextStyle(
-                      color: AppColors.orange,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(width: 1),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.orange,
-                    size: 16,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ComplaintCard extends StatelessWidget {
+class _FeatureNewsCard extends StatelessWidget {
+  final NewsItem item;
   final VoidCallback onTap;
-  const _ComplaintCard({required this.onTap});
+
+  const _FeatureNewsCard({required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.cream,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.orange.withValues(alpha: 0.12)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              height: 44,
-              width: 44,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: const Icon(
-                Icons.forum_outlined,
-                color: AppColors.orangeDeep,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Punya keluhan atau aspirasi?',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: 3),
-                  Text(
-                    'Sampaikan lewat SAPAMAS GESIT',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: AppColors.inkSoft,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: onTap,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 34),
-                padding: const EdgeInsets.symmetric(horizontal: 13),
-                textStyle: const TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: const Text('Tulis'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PopularServiceCard extends StatelessWidget {
-  final PublicService service;
-  final VoidCallback onTap;
-  const _PopularServiceCard({required this.service, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 188,
-      child: Material(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      height: 30,
-                      width: 30,
-                      decoration: BoxDecoration(
-                        color: AppColors.orangeSoft,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Icon(
-                        service.category.icon,
-                        size: 16,
-                        color: AppColors.orangeDeep,
-                      ),
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Stack(
+                children: [
+                  NewsThumb(
+                    item: item,
+                    height: 164,
+                    showCategory: false,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(15),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
+                  ),
+                  Positioned(
+                    left: 12,
+                    bottom: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.orange,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                       child: Text(
-                        service.opd,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        item.category,
                         style: const TextStyle(
-                          fontSize: 9.5,
+                          color: Colors.white,
+                          fontSize: 8.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.inkSoft,
                         ),
                       ),
                     ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(13, 10, 13, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.date,
+                      style: const TextStyle(
+                        fontSize: 9.5,
+                        color: AppColors.inkMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      item.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.35,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.1,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Row(
+                      children: [
+                        Text(
+                          'Baca Selengkapnya',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.orangeDeep,
+                          ),
+                        ),
+                        SizedBox(width: 2),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 13,
+                          color: AppColors.orangeDeep,
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-                const SizedBox(height: 9),
-                Text(
-                  service.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.1,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  service.subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 9.5,
-                    color: AppColors.inkSoft,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1198,108 +1213,6 @@ class _SheetAction extends StatelessWidget {
                 size: 18,
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PortalSection extends StatefulWidget {
-  const _PortalSection();
-
-  @override
-  State<_PortalSection> createState() => _PortalSectionState();
-}
-
-class _PortalSectionState extends State<_PortalSection> {
-  PortalCategory _category = PortalCategory.opd;
-
-  @override
-  Widget build(BuildContext context) {
-    final items =
-        portalItems.where((p) => p.category == _category).take(3).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _HomeSectionHeader(
-          title: 'Daftar Portal Karanganyar',
-          actionLabel: 'Lihat semua',
-          onAction: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const PortalScreen()),
-          ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Row(
-            children: [
-              for (final c in PortalCategory.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 7),
-                  child: _PortalChip(
-                    label: c.label,
-                    selected: _category == c,
-                    onTap: () => setState(() => _category = c),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Column(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
-                PortalTile(
-                  item: items[i],
-                  onTap: () => openUrl(context, items[i].url),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PortalChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _PortalChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.orange : Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? AppColors.orange : AppColors.cardBorder,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : AppColors.inkSoft,
-            ),
           ),
         ),
       ),

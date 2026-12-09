@@ -7,12 +7,14 @@ class NewsThumb extends StatelessWidget {
   final NewsItem item;
   final double height;
   final BorderRadius? borderRadius;
+  final bool showCategory;
 
   const NewsThumb({
     super.key,
     required this.item,
     this.height = 130,
     this.borderRadius,
+    this.showCategory = true,
   });
 
   @override
@@ -54,26 +56,27 @@ class NewsThumb extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.35),
               ),
             ),
-            Positioned(
-              left: 12,
-              top: 12,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: Text(
-                  item.category,
-                  style: TextStyle(
-                    color: item.accent,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
+            if (showCategory)
+              Positioned(
+                left: 12,
+                top: 12,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Text(
+                    item.category,
+                    style: TextStyle(
+                      color: item.accent,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

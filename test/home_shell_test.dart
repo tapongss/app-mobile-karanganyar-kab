@@ -17,8 +17,10 @@ void main() {
 
     expect(find.text('Halo, Warga!'), findsOneWidget);
     expect(find.text('Pencarian Populer'), findsOneWidget);
-    expect(find.text('Si KARA'), findsOneWidget);
-    expect(find.text('Cek Fakta'), findsOneWidget);
+    expect(find.text('Chat dengan\nSi KARA'), findsOneWidget);
+    expect(find.text('Cek Fakta Daerah'), findsOneWidget);
+    expect(find.text('Kependudukan'), findsOneWidget);
+    expect(find.text('Layanan Darurat'), findsOneWidget);
 
     await tester.tap(find.text('Layanan'));
     await tester.pumpAndSettle();

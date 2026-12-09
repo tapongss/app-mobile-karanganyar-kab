@@ -314,8 +314,76 @@ class _RegencyCrestPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Header gradien oranye dengan tepi bawah bergelombang, dipakai di
-/// splash-login, beranda, dan layanan.
+/// Header oranye datar dengan lingkaran dekoratif, mengikuti frame Figma.
+class OrangeHeader extends StatelessWidget {
+  final double height;
+  final Widget child;
+
+  const OrangeHeader({
+    super.key,
+    required this.height,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      width: double.infinity,
+      clipBehavior: Clip.hardEdge,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF97316), Color(0xFFFF9448)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -86,
+            right: -58,
+            child: Container(
+              height: 210,
+              width: 210,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            top: 54,
+            right: 20,
+            child: Container(
+              height: 62,
+              width: 62,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -70,
+            left: -76,
+            child: Container(
+              height: 190,
+              width: 190,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Header gradien oranye dengan tepi bawah bergelombang.
 class OrangeWaveHeader extends StatelessWidget {
   final double height;
   final Widget child;
