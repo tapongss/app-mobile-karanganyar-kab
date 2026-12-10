@@ -32,6 +32,21 @@ void main() {
     expect(challenge.isRegistration, isTrue);
   });
 
+  test('registrasi tanpa email ditolak', () async {
+    await expectLater(
+      AuthService.register(
+        fullName: 'Budi Santoso',
+        username: 'budi_s',
+        email: '   ',
+        phone: '081234567890',
+        address: 'Jl. Mawar No. 1, Karanganyar',
+        birthDate: DateTime(1990, 5, 17),
+        password: 'rahasia123',
+      ),
+      throwsA(isA<AuthException>()),
+    );
+  });
+
   test('login berhasil dengan username', () async {
     await registerBudi();
     final challenge = await AuthService.login(

@@ -72,6 +72,9 @@ class AuthService {
     final uname = username.trim().toLowerCase();
     final mail = email.trim().toLowerCase();
 
+    if (mail.isEmpty) {
+      throw const AuthException('Email wajib diisi.');
+    }
     if (accounts.any((a) => a.username.toLowerCase() == uname)) {
       throw const AuthException('Username sudah digunakan. Coba yang lain.');
     }
