@@ -1,20 +1,75 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import '../data/catalog_data.dart';
+import '../data/local_store.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/news_card.dart';
 
-class AgendaScreen extends StatelessWidget {
+class AgendaScreen extends StatefulWidget {
   const AgendaScreen({super.key});
 
+  @override
+  State<AgendaScreen> createState() => _AgendaScreenState();
+}
+
+class _AgendaScreenState extends State<AgendaScreen> {
   static const _months = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
-  void _showDetail(BuildContext context, AgendaItem item) {
+  Set<String> _reminders = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final username = AppSettings.currentAccount.value?.username ?? '';
+    final ids = await LocalStore.readReminders(username);
+    if (!mounted) return;
+    setState(() => _reminders = ids);
+  }
+
+  Future<void> _toggleReminder(AgendaItem item) async {
+    final username = AppSettings.currentAccount.value?.username ?? '';
+    final enabled = !_reminders.contains(item.id);
+    await LocalStore.setReminder(username, item.id, enabled);
+    if (!mounted) return;
+    setState(() {
+      if (enabled) {
+        _reminders.add(item.id);
+      } else {
+        _reminders.remove(item.id);
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          enabled
+              ? 'Agenda ditambahkan ke pengingat.'
+              : 'Pengingat agenda dibatalkan.',
+        ),
+      ),
+    );
+  }
+
+  void _showDetail(AgendaItem item) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -22,7 +77,12 @@ class AgendaScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (_) => _AgendaSheet(item: item, months: _months),
+      builder: (_) => _AgendaSheet(
+        item: item,
+        months: _months,
+        reminded: _reminders.contains(item.id),
+        onToggle: () => _toggleReminder(item),
+      ),
     );
   }
 
@@ -64,7 +124,11 @@ class AgendaScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: Divider(color: Theme.of(context).colorScheme.outlineVariant)),
+                Expanded(
+                  child: Divider(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -76,7 +140,8 @@ class AgendaScreen extends StatelessWidget {
                   if (i > 0) const SizedBox(height: 10),
                   AgendaCard(
                     item: entry.value[i],
-                    onTap: () => _showDetail(context, entry.value[i]),
+                    reminded: _reminders.contains(entry.value[i].id),
+                    onTap: () => _showDetail(entry.value[i]),
                   ),
                 ],
               ],
@@ -92,12 +157,21 @@ class AgendaScreen extends StatelessWidget {
 class _AgendaSheet extends StatelessWidget {
   final AgendaItem item;
   final List<String> months;
+  final bool reminded;
+  final Future<void> Function() onToggle;
 
-  const _AgendaSheet({required this.item, required this.months});
+  const _AgendaSheet({
+    required this.item,
+    required this.months,
+    required this.reminded,
+    required this.onToggle,
+  });
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
@@ -119,13 +193,15 @@ class _AgendaSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: AppColors.orangeSoft,
+                color: isDark
+                    ? AppColors.orange.withValues(alpha: 0.18)
+                    : AppColors.orangeSoft,
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Text(
                 '${item.date.day} ${months[item.date.month - 1]} ${item.date.year}',
-                style: const TextStyle(
-                  color: AppColors.orangeDeep,
+                style: TextStyle(
+                  color: accent,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                 ),
@@ -154,18 +230,38 @@ class _AgendaSheet extends StatelessWidget {
                 color: cs.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () {
-                Navigator.of(context).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Agenda ditambahkan ke pengingat.'),
+            if (reminded) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  const Icon(Icons.notifications_active_rounded,
+                      size: 15, color: AppColors.green),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Agenda ini sudah ada di pengingat Anda.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                   ),
-                );
+                ],
+              ),
+            ],
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await onToggle();
               },
-              icon: const Icon(Icons.notifications_active_outlined, size: 19),
-              label: const Text('Ingatkan saya'),
+              icon: Icon(
+                reminded
+                    ? Icons.notifications_off_outlined
+                    : Icons.notifications_active_outlined,
+                size: 19,
+              ),
+              label: Text(reminded ? 'Batalkan pengingat' : 'Ingatkan saya'),
             ),
           ],
         ),

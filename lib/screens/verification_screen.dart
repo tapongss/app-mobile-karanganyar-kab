@@ -33,7 +33,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
       return;
     }
     if (value != _code) {
-      setState(() => _error = 'Kode verifikasi salah. Periksa kembali email Anda.');
+      setState(
+          () => _error = 'Kode verifikasi salah. Periksa kembali email Anda.');
       return;
     }
     setState(() {
@@ -55,7 +56,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Kode baru dikirim ke ${widget.challenge.account.email}.'),
+        content:
+            Text('Kode baru dikirim ke ${widget.challenge.account.email}.'),
       ),
     );
   }
@@ -63,6 +65,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     final account = widget.challenge.account;
 
     return Scaffold(
@@ -81,15 +85,20 @@ class _VerificationScreenState extends State<VerificationScreen> {
               height: 88,
               width: 88,
               decoration: BoxDecoration(
-                color: AppColors.orangeSoft,
+                color: isDark
+                    ? AppColors.orange.withValues(alpha: 0.18)
+                    : AppColors.orangeSoft,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: AppColors.orange.withValues(alpha: 0.25),
                   width: 6,
                 ),
               ),
-              child: const Icon(Icons.mark_email_read_outlined,
-                  color: AppColors.orangeDeep, size: 38),
+              child: Icon(
+                Icons.mark_email_read_outlined,
+                color: accent,
+                size: 38,
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -111,12 +120,13 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 color: cs.onSurfaceVariant,
               ),
               children: [
-                const TextSpan(text: 'Kami mengirim kode verifikasi 6 digit ke\n'),
+                const TextSpan(
+                    text: 'Kami mengirim kode verifikasi 6 digit ke\n'),
                 TextSpan(
                   text: account.email,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.orangeDeep,
+                    color: accent,
                   ),
                 ),
                 const TextSpan(text: '.'),
@@ -155,7 +165,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.peach,
+              color: isDark ? cs.surfaceContainerHighest : AppColors.peach,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: AppColors.orange.withValues(alpha: 0.25),
@@ -163,19 +173,22 @@ class _VerificationScreenState extends State<VerificationScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.science_outlined,
-                    color: AppColors.orangeDeep, size: 20),
+                Icon(
+                  Icons.science_outlined,
+                  color: accent,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Mode demo — tanpa server email',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.orangeDeep,
+                          color: accent,
                         ),
                       ),
                       const SizedBox(height: 3),

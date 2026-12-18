@@ -57,18 +57,100 @@ class PublicService {
   });
 }
 
+enum FacilityKind {
+  pemerintahan,
+  kesehatan,
+  darurat,
+  layananPublik,
+}
+
+extension FacilityKindX on FacilityKind {
+  String get label => switch (this) {
+        FacilityKind.pemerintahan => 'Kantor OPD',
+        FacilityKind.kesehatan => 'Kesehatan',
+        FacilityKind.darurat => 'Darurat',
+        FacilityKind.layananPublik => 'Layanan Publik',
+      };
+
+  IconData get icon => switch (this) {
+        FacilityKind.pemerintahan => Icons.account_balance_rounded,
+        FacilityKind.kesehatan => Icons.local_hospital_rounded,
+        FacilityKind.darurat => Icons.emergency_rounded,
+        FacilityKind.layananPublik => Icons.support_agent_rounded,
+      };
+
+  Color get color => switch (this) {
+        FacilityKind.pemerintahan => const Color(0xFFFF7A2F),
+        FacilityKind.kesehatan => const Color(0xFFE2558F),
+        FacilityKind.darurat => const Color(0xFFF04438),
+        FacilityKind.layananPublik => const Color(0xFF3D7BF7),
+      };
+}
+
 class Office {
+  final String id;
   final String name;
   final String opd;
-  final String mapsQuery;
+  final String address;
+
+  /// Nomor telepon resmi (bisa berisi lebih dari satu nomor).
+  final String? phone;
+
+  /// Situs resmi OPD/instansi.
   final String? website;
 
+  /// Kata kunci untuk membuka Google Maps.
+  final String mapsQuery;
+
+  /// Koordinat asli lokasi kantor/fasilitas (jika tersedia).
+  final double? latitude;
+  final double? longitude;
+
+  final FacilityKind kind;
+  final String? description;
+
+  /// Layanan/fasilitas utama yang tersedia.
+  final List<String> services;
+
+  /// Tampilkan pin lokasi di peta (untuk titik-titik utama agar tidak menumpuk).
+  final bool showOnMap;
+
   const Office({
+    required this.id,
     required this.name,
     required this.opd,
-    required this.mapsQuery,
+    required this.address,
+    this.phone,
     this.website,
+    required this.mapsQuery,
+    this.latitude,
+    this.longitude,
+    this.kind = FacilityKind.pemerintahan,
+    this.description,
+    this.services = const [],
+    this.showOnMap = false,
   });
+}
+
+/// Kontak penting resmi yang tercantum di situs Pemkab Karanganyar.
+class OfficialContact {
+  final String name;
+  final String phone;
+  final String description;
+
+  const OfficialContact({
+    required this.name,
+    required this.phone,
+    required this.description,
+  });
+}
+
+/// Layanan/fasilitas publik yang tercantum di situs resmi Pemkab Karanganyar.
+class PublicProgram {
+  final String name;
+  final String description;
+
+  const PublicProgram({required this.name, required this.description});
 }
 
 class NewsItem {
@@ -139,6 +221,51 @@ class PortalItem {
     required this.category,
     required this.url,
   });
+}
+
+class Complaint {
+  final String id;
+  final String username;
+  final String name;
+  final String category;
+  final String location;
+  final String message;
+  final DateTime createdAt;
+  final String status;
+
+  const Complaint({
+    required this.id,
+    required this.username,
+    required this.name,
+    required this.category,
+    required this.location,
+    required this.message,
+    required this.createdAt,
+    this.status = 'Terkirim',
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'username': username,
+        'name': name,
+        'category': category,
+        'location': location,
+        'message': message,
+        'createdAt': createdAt.toIso8601String(),
+        'status': status,
+      };
+
+  factory Complaint.fromJson(Map<String, dynamic> json) => Complaint(
+        id: json['id'] as String? ?? '',
+        username: json['username'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        category: json['category'] as String? ?? 'Lainnya',
+        location: json['location'] as String? ?? '',
+        message: json['message'] as String? ?? '',
+        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+            DateTime.now(),
+        status: json['status'] as String? ?? 'Terkirim',
+      );
 }
 
 class UserAccount {

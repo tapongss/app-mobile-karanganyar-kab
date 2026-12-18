@@ -56,8 +56,7 @@ class AuthService {
     );
   }
 
-  static String generateCode() =>
-      (100000 + _random.nextInt(900000)).toString();
+  static String generateCode() => (100000 + _random.nextInt(900000)).toString();
 
   static Future<AuthChallenge> register({
     required String fullName,
@@ -110,8 +109,7 @@ class AuthService {
 
     UserAccount? found;
     for (final a in accounts) {
-      if (a.username.toLowerCase() == key ||
-          a.email.toLowerCase() == key) {
+      if (a.username.toLowerCase() == key || a.email.toLowerCase() == key) {
         found = a;
         break;
       }

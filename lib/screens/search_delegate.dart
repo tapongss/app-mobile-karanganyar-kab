@@ -155,7 +155,12 @@ class ServiceSearchDelegate extends SearchDelegate<Object?> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final term in const ['KTP', 'Izin usaha', 'Aduan', 'Kesehatan'])
+              for (final term in const [
+                'KTP',
+                'Izin usaha',
+                'Aduan',
+                'Kesehatan'
+              ])
                 ActionChip(
                   label: Text(term),
                   onPressed: () => query = term,

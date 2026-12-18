@@ -261,16 +261,33 @@ class NewsListTile extends StatelessWidget {
 class AgendaCard extends StatelessWidget {
   final AgendaItem item;
   final VoidCallback? onTap;
-  const AgendaCard({super.key, required this.item, this.onTap});
+  final bool reminded;
+  const AgendaCard({
+    super.key,
+    required this.item,
+    this.onTap,
+    this.reminded = false,
+  });
 
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
       color: cs.surface,
       borderRadius: BorderRadius.circular(18),
@@ -289,7 +306,9 @@ class AgendaCard extends StatelessWidget {
                 height: 58,
                 width: 54,
                 decoration: BoxDecoration(
-                  color: AppColors.orangeSoft,
+                  color: isDark
+                      ? AppColors.orange.withValues(alpha: 0.18)
+                      : AppColors.orangeSoft,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Column(
@@ -297,20 +316,24 @@ class AgendaCard extends StatelessWidget {
                   children: [
                     Text(
                       '${item.date.day}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         height: 1,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.orangeDeep,
+                        color: isDark
+                            ? AppColors.orangeBright
+                            : AppColors.orangeDeep,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       _months[item.date.month - 1],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.orangeDeep,
+                        color: isDark
+                            ? AppColors.orangeBright
+                            : AppColors.orangeDeep,
                       ),
                     ),
                   ],
@@ -321,15 +344,33 @@ class AgendaCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        height: 1.3,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                        if (reminded) ...[
+                          const SizedBox(width: 6),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.notifications_active_rounded,
+                              size: 14,
+                              color: AppColors.orange,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 5),
                     Row(

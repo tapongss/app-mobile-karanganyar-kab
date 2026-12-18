@@ -1,12 +1,55 @@
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
+import '../data/local_store.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils.dart';
 
-class ServiceDetailScreen extends StatelessWidget {
+class ServiceDetailScreen extends StatefulWidget {
   final PublicService service;
   const ServiceDetailScreen({super.key, required this.service});
+
+  @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  bool _saved = false;
+  bool _loadingSaved = true;
+
+  PublicService get service => widget.service;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  Future<void> _loadSaved() async {
+    final username = AppSettings.currentAccount.value?.username ?? '';
+    final saved = await LocalStore.isServiceSaved(username, service.id);
+    if (!mounted) return;
+    setState(() {
+      _saved = saved;
+      _loadingSaved = false;
+    });
+  }
+
+  Future<void> _toggleSaved() async {
+    final next = !_saved;
+    final username = AppSettings.currentAccount.value?.username ?? '';
+    await LocalStore.setServiceSaved(username, service.id, next);
+    if (!mounted) return;
+    setState(() => _saved = next);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          next ? 'Layanan disimpan.' : 'Layanan dihapus dari simpanan.',
+        ),
+      ),
+    );
+  }
 
   Widget _section(
     BuildContext context,
@@ -98,6 +141,16 @@ class ServiceDetailScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: const Text('Detail Layanan'),
+        actions: [
+          IconButton(
+            tooltip: _saved ? 'Hapus dari simpanan' : 'Simpan layanan',
+            onPressed: _loadingSaved ? null : _toggleSaved,
+            icon: Icon(
+              _saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -203,13 +256,20 @@ class ServiceDetailScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.peach,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? cs.surfaceContainerHighest
+                  : AppColors.peach,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded,
-                    color: AppColors.orangeDeep, size: 20),
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.orangeBright
+                      : AppColors.orangeDeep,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

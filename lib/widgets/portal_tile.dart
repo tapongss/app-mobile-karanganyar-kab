@@ -19,6 +19,8 @@ class PortalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     return Material(
       color: cs.surface,
       borderRadius: BorderRadius.circular(16),
@@ -37,10 +39,12 @@ class PortalTile extends StatelessWidget {
                 height: 42,
                 width: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.orangeSoft,
+                  color: isDark
+                      ? AppColors.orange.withValues(alpha: 0.18)
+                      : AppColors.orangeSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(_icon, color: AppColors.orangeDeep, size: 21),
+                child: Icon(_icon, color: accent, size: 21),
               ),
               const SizedBox(width: 12),
               Expanded(

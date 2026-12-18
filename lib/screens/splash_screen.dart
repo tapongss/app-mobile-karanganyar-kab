@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import 'home_shell.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -48,9 +50,11 @@ class _SplashScreenState extends State<SplashScreen>
   void _start() {
     _timer?.cancel();
     if (!mounted) return;
+    final loggedIn = AppSettings.currentAccount.value != null;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const LoginScreen(),
+        pageBuilder: (_, __, ___) =>
+            loggedIn ? const HomeShell() : const LoginScreen(),
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
         transitionDuration: const Duration(milliseconds: 320),
@@ -60,8 +64,12 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final brandColor = isDark ? AppColors.orangeBright : AppColors.orange;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? theme.scaffoldBackgroundColor : Colors.white,
       body: SafeArea(
         child: Stack(
           children: [
@@ -73,18 +81,18 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Row(
+                      Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          RegencyMark(size: 30),
-                          SizedBox(width: 9),
+                          const RegencyMark(size: 30),
+                          const SizedBox(width: 9),
                           Text.rich(
                             TextSpan(
                               children: [
                                 TextSpan(
                                   text: 'KARANGANYAR ',
                                   style: TextStyle(
-                                    color: AppColors.ink,
+                                    color: cs.onSurface,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: -0.2,
                                   ),
@@ -92,23 +100,23 @@ class _SplashScreenState extends State<SplashScreen>
                                 TextSpan(
                                   text: 'KAB',
                                   style: TextStyle(
-                                    color: AppColors.orange,
+                                    color: brandColor,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: 0.2,
                                   ),
                                 ),
                               ],
-                              style: TextStyle(fontSize: 16),
+                              style: const TextStyle(fontSize: 16),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Portal Resmi Pemerintah Kabupaten Karanganyar',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColors.inkSoft,
+                          color: cs.onSurfaceVariant,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
                         ),

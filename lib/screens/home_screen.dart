@@ -53,9 +53,11 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _openSiKara(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -73,7 +75,7 @@ class HomeScreen extends StatelessWidget {
                   height: 4,
                   width: 38,
                   decoration: BoxDecoration(
-                    color: AppColors.line,
+                    color: cs.outlineVariant,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -92,23 +94,23 @@ class HomeScreen extends StatelessWidget {
                         color: Colors.white, size: 22),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'Si KARA',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           'Asisten virtual warga Karanganyar',
                           style: TextStyle(
                             fontSize: 10.5,
-                            color: AppColors.inkSoft,
+                            color: cs.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -120,16 +122,16 @@ class HomeScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
-                  color: AppColors.cream,
+                  color: isDark ? cs.surfaceContainerHighest : AppColors.cream,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Text(
+                child: Text(
                   'Halo! Saya Si KARA. Ada yang bisa saya bantu hari ini? '
                   'Pilih salah satu layanan cepat di bawah ini.',
                   style: TextStyle(
                     fontSize: 11.5,
                     height: 1.45,
-                    color: AppColors.inkSoft,
+                    color: cs.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -166,88 +168,128 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _openEmergency(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     const numbers = <(String, String, String)>[
       ('112', 'Nomor darurat nasional', '112'),
       ('110', 'Kepolisian', '110'),
       ('113', 'Pemadam kebakaran', '113'),
       ('118', 'Ambulans / gawat darurat', '118'),
+      ('119', 'Layanan gawat darurat kesehatan (Kemenkes)', '119'),
+      ('115', 'Badan SAR Nasional (Basarnas)', '115'),
     ];
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      backgroundColor: cs.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  height: 4,
-                  width: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.line,
-                    borderRadius: BorderRadius.circular(4),
+      builder: (sheetContext) {
+        final maxHeight = MediaQuery.sizeOf(sheetContext).height * 0.85;
+        return SafeArea(
+          top: false,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          height: 4,
+                          width: 38,
+                          decoration: BoxDecoration(
+                            color: cs.outlineVariant,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Layanan Darurat',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Ketuk nomor untuk langsung menghubungi.',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Layanan Darurat',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 2),
-              const Text(
-                'Ketuk nomor untuk langsung menghubungi.',
-                style: TextStyle(fontSize: 10.5, color: AppColors.inkSoft),
-              ),
-              const SizedBox(height: 12),
-              for (final n in numbers)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Container(
-                    height: 38,
-                    width: 38,
-                    decoration: BoxDecoration(
-                      color: AppColors.greenSoft,
-                      borderRadius: BorderRadius.circular(11),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                    itemCount: numbers.length,
+                    separatorBuilder: (_, __) => Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: cs.outlineVariant,
                     ),
-                    child: const Icon(Icons.call_rounded,
-                        color: AppColors.green, size: 18),
+                    itemBuilder: (context, index) {
+                      final n = numbers[index];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Container(
+                          height: 38,
+                          width: 38,
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppColors.green.withValues(alpha: 0.18)
+                                : AppColors.greenSoft,
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: const Icon(
+                            Icons.call_rounded,
+                            color: AppColors.green,
+                            size: 18,
+                          ),
+                        ),
+                        title: Text(
+                          n.$1,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        subtitle: Text(
+                          n.$2,
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: cs.onSurfaceVariant,
+                          size: 18,
+                        ),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          openUrl(context, 'tel:${n.$3}');
+                        },
+                      );
+                    },
                   ),
-                  title: Text(
-                    n.$1,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  subtitle: Text(
-                    n.$2,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.inkSoft,
-                    ),
-                  ),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.inkMuted,
-                    size: 18,
-                  ),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    openUrl(context, 'tel:${n.$3}');
-                  },
                 ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -310,8 +352,11 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final linkColor = isDark ? AppColors.orangeBright : AppColors.orange;
     return ColoredBox(
-      color: Colors.white,
+      color: isDark ? theme.scaffoldBackgroundColor : Colors.white,
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
@@ -369,20 +414,20 @@ class HomeScreen extends StatelessWidget {
                 GestureDetector(
                   onTap: () => onNavigateTab(3),
                   behavior: HitTestBehavior.opaque,
-                  child: const Row(
+                  child: Row(
                     children: [
                       Text(
                         'Lihat semua',
                         style: TextStyle(
-                          color: AppColors.orange,
+                          color: linkColor,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(width: 1),
+                      const SizedBox(width: 1),
                       Icon(
                         Icons.chevron_right_rounded,
-                        color: AppColors.orange,
+                        color: linkColor,
                         size: 16,
                       ),
                     ],
@@ -442,6 +487,10 @@ class _HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final searchColor = isDark ? cs.surface : Colors.white;
+    final searchHintColor = isDark ? cs.onSurfaceVariant : AppColors.inkMuted;
     final topInset = MediaQuery.paddingOf(context).top;
     const cardTop = 148.0;
     const cardHeight = 248.0;
@@ -558,7 +607,7 @@ class _HomeHeader extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Material(
-                        color: Colors.white,
+                        color: searchColor,
                         borderRadius: BorderRadius.circular(12),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12),
@@ -566,21 +615,21 @@ class _HomeHeader extends StatelessWidget {
                           child: Container(
                             height: 46,
                             padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Icon(
                                   Icons.search_rounded,
-                                  color: AppColors.inkMuted,
+                                  color: searchHintColor,
                                   size: 20,
                                 ),
-                                SizedBox(width: 9),
+                                const SizedBox(width: 9),
                                 Expanded(
                                   child: Text(
                                     'Cari layanan, informasi, atau fasilitas',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: AppColors.inkMuted,
+                                      color: searchHintColor,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -615,15 +664,18 @@ class _ServiceGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       height: 248,
       padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? cs.surface : Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: isDark ? Border.all(color: cs.outlineVariant) : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
@@ -641,13 +693,15 @@ class _ServiceGrid extends StatelessWidget {
         itemCount: items.length,
         itemBuilder: (_, i) {
           final item = items[i];
+          final iconColor =
+              isDark ? Color.lerp(item.color, Colors.white, 0.4)! : item.color;
           return InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: item.onTap,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(item.icon, color: item.color, size: 29),
+                Icon(item.icon, color: iconColor, size: 29),
                 const SizedBox(height: 7),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -656,11 +710,11 @@ class _ServiceGrid extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 9.8,
                       height: 1.2,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.ink,
+                      color: cs.onSurface,
                     ),
                   ),
                 ),
@@ -685,6 +739,8 @@ class _PopularSearches extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -701,7 +757,7 @@ class _PopularSearches extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: AppColors.ink.withValues(alpha: 0.92),
+                color: cs.onSurface.withValues(alpha: 0.92),
               ),
             ),
           ],
@@ -713,7 +769,7 @@ class _PopularSearches extends StatelessWidget {
           children: [
             for (final term in _terms)
               Material(
-                color: Colors.white,
+                color: isDark ? cs.surface : Colors.white,
                 borderRadius: BorderRadius.circular(20),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
@@ -723,23 +779,29 @@ class _PopularSearches extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(
+                        color:
+                            isDark ? cs.outlineVariant : AppColors.cardBorder,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.search_rounded,
                           size: 13,
-                          color: AppColors.inkMuted,
+                          color:
+                              isDark ? cs.onSurfaceVariant : AppColors.inkMuted,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           term.$1,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 9.8,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.inkSoft,
+                            color: isDark
+                                ? cs.onSurfaceVariant
+                                : AppColors.inkSoft,
                           ),
                         ),
                       ],
@@ -760,6 +822,9 @@ class _SiKaraCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(16),
@@ -769,14 +834,16 @@ class _SiKaraCard extends StatelessWidget {
         child: Container(
           height: 124,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFFFF6EF), Color(0xFFFFDCC0)],
+              colors: isDark
+                  ? const [Color(0xFF33211A), Color(0xFF211815)]
+                  : const [Color(0xFFFFF6EF), Color(0xFFFFDCC0)],
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: AppColors.orange.withValues(alpha: 0.22),
+              color: AppColors.orange.withValues(alpha: isDark ? 0.38 : 0.22),
             ),
           ),
           child: Stack(
@@ -787,7 +854,8 @@ class _SiKaraCard extends StatelessWidget {
                 child: Icon(
                   Icons.smart_toy_rounded,
                   size: 64,
-                  color: AppColors.orange.withValues(alpha: 0.88),
+                  color: (isDark ? AppColors.orangeBright : AppColors.orange)
+                      .withValues(alpha: 0.88),
                 ),
               ),
               Padding(
@@ -797,25 +865,26 @@ class _SiKaraCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Chat dengan\nSi KARA',
                         maxLines: 2,
                         style: TextStyle(
                           fontSize: 11.5,
                           height: 1.15,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.orangeDeep,
+                          color: accent,
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Teman warga menjawab pertanyaan publik di Karanganyar.',
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 8,
                           height: 1.3,
-                          color: AppColors.inkSoft,
+                          color:
+                              isDark ? cs.onSurfaceVariant : AppColors.inkSoft,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -825,14 +894,14 @@ class _SiKaraCard extends StatelessWidget {
                             horizontal: 9, vertical: 3),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppColors.orange),
+                          border: Border.all(color: accent),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Chat Now',
                           style: TextStyle(
                             fontSize: 7.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.orange,
+                            color: accent,
                           ),
                         ),
                       ),
@@ -854,8 +923,11 @@ class _FactCheckCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     return Material(
-      color: AppColors.cream,
+      color: isDark ? cs.surface : AppColors.cream,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -866,17 +938,17 @@ class _FactCheckCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: AppColors.orange.withValues(alpha: 0.18),
+              color: AppColors.orange.withValues(alpha: isDark ? 0.28 : 0.18),
             ),
           ),
-          child: const Column(
+          child: Column(
             children: [
-              Icon(
+              const Icon(
                 Icons.verified_user_rounded,
                 color: AppColors.green,
                 size: 36,
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
                 'Cek Fakta Daerah',
                 maxLines: 1,
@@ -884,10 +956,10 @@ class _FactCheckCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.orangeDeep,
+                  color: accent,
                 ),
               ),
-              SizedBox(height: 3),
+              const SizedBox(height: 3),
               Text(
                 'Publikasi informasi yang benar untuk warga.',
                 maxLines: 2,
@@ -896,7 +968,7 @@ class _FactCheckCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 8,
                   height: 1.3,
-                  color: AppColors.inkSoft,
+                  color: isDark ? cs.onSurfaceVariant : AppColors.inkSoft,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -1066,8 +1138,11 @@ class _FeatureNewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final linkColor = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     return Material(
-      color: Colors.white,
+      color: cs.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -1075,7 +1150,7 @@ class _FeatureNewsCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.cardBorder),
+            border: Border.all(color: cs.outlineVariant),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1119,9 +1194,10 @@ class _FeatureNewsCard extends StatelessWidget {
                   children: [
                     Text(
                       item.date,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9.5,
-                        color: AppColors.inkMuted,
+                        color:
+                            isDark ? cs.onSurfaceVariant : AppColors.inkMuted,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -1138,21 +1214,21 @@ class _FeatureNewsCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Row(
+                    Row(
                       children: [
                         Text(
                           'Baca Selengkapnya',
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.orangeDeep,
+                            color: linkColor,
                           ),
                         ),
-                        SizedBox(width: 2),
+                        const SizedBox(width: 2),
                         Icon(
                           Icons.arrow_forward_rounded,
                           size: 13,
-                          color: AppColors.orangeDeep,
+                          color: linkColor,
                         ),
                       ],
                     ),
@@ -1180,8 +1256,11 @@ class _SheetAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     return Material(
-      color: Colors.white,
+      color: cs.surface,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -1192,10 +1271,12 @@ class _SheetAction extends StatelessWidget {
                 height: 34,
                 width: 34,
                 decoration: BoxDecoration(
-                  color: AppColors.orangeSoft,
+                  color: isDark
+                      ? AppColors.orange.withValues(alpha: 0.18)
+                      : AppColors.orangeSoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: AppColors.orangeDeep, size: 17),
+                child: Icon(icon, color: accent, size: 17),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1207,9 +1288,9 @@ class _SheetAction extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.inkMuted,
+                color: cs.onSurfaceVariant,
                 size: 18,
               ),
             ],

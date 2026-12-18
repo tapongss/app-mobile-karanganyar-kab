@@ -8,7 +8,8 @@ Future<void> openUrl(BuildContext context, String url) async {
   } catch (_) {}
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tidak dapat membuka tautan. Periksa koneksi Anda.')),
+      const SnackBar(
+          content: Text('Tidak dapat membuka tautan. Periksa koneksi Anda.')),
     );
   }
 }

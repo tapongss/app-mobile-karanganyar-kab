@@ -9,7 +9,8 @@ class CatalogScreen extends StatefulWidget {
   final List<PublicService> services;
   final ValueNotifier<ServiceCategory?> filter;
 
-  const CatalogScreen({super.key, required this.services, required this.filter});
+  const CatalogScreen(
+      {super.key, required this.services, required this.filter});
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -30,6 +31,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return ValueListenableBuilder<ServiceCategory?>(
       valueListenable: widget.filter,
       builder: (context, cat, _) {
+        final theme = Theme.of(context);
+        final cs = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
         final q = _q.trim().toLowerCase();
         final items = widget.services.where((s) {
           if (cat != null && s.category != cat) return false;
@@ -41,7 +45,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         }).toList();
 
         return ColoredBox(
-          color: Colors.white,
+          color: isDark ? theme.scaffoldBackgroundColor : Colors.white,
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -93,10 +97,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     ),
                     Text(
                       '${items.length} layanan',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.inkMuted,
+                        color:
+                            isDark ? cs.onSurfaceVariant : AppColors.inkMuted,
                       ),
                     ),
                   ],
@@ -146,6 +151,10 @@ class _CatalogHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fieldColor = isDark ? cs.surface : Colors.white;
+    final hintColor = isDark ? cs.onSurfaceVariant : AppColors.inkMuted;
     final topInset = MediaQuery.paddingOf(context).top;
     final headerHeight = topInset + 178.0;
 
@@ -203,11 +212,12 @@ class _CatalogHeader extends StatelessWidget {
             child: Container(
               height: 46,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: fieldColor,
                 borderRadius: BorderRadius.circular(12),
+                border: isDark ? Border.all(color: cs.outlineVariant) : null,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
+                    color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -217,7 +227,8 @@ class _CatalogHeader extends StatelessWidget {
                 controller: controller,
                 onChanged: onChanged,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(
+                style: TextStyle(
+                  color: cs.onSurface,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
                 ),
@@ -225,13 +236,13 @@ class _CatalogHeader extends StatelessWidget {
                   isDense: true,
                   filled: false,
                   hintText: 'Cari layanan, mis. KTP, izin, aduan',
-                  hintStyle: const TextStyle(
-                    color: AppColors.inkMuted,
+                  hintStyle: TextStyle(
+                    color: hintColor,
                     fontSize: 11.5,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
-                    color: AppColors.inkMuted,
+                    color: hintColor,
                     size: 19,
                   ),
                   prefixIconConstraints:
@@ -241,9 +252,9 @@ class _CatalogHeader extends StatelessWidget {
                           onPressed: onClear,
                           splashRadius: 18,
                           padding: EdgeInsets.zero,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
-                            color: AppColors.inkMuted,
+                            color: hintColor,
                             size: 17,
                           ),
                         )
@@ -280,10 +291,15 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unselectedBg = isDark ? cs.surface : Colors.white;
+    final unselectedFg = isDark ? cs.onSurfaceVariant : AppColors.inkSoft;
+    final unselectedBorder = isDark ? cs.outlineVariant : AppColors.cardBorder;
     return Padding(
       padding: const EdgeInsets.only(right: 7),
       child: Material(
-        color: selected ? AppColors.orange : Colors.white,
+        color: selected ? AppColors.orange : unselectedBg,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -293,7 +309,7 @@ class _CategoryChip extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: selected ? AppColors.orange : AppColors.cardBorder,
+                color: selected ? AppColors.orange : unselectedBorder,
               ),
             ),
             child: Row(
@@ -302,7 +318,7 @@ class _CategoryChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 13,
-                  color: selected ? Colors.white : AppColors.inkSoft,
+                  color: selected ? Colors.white : unselectedFg,
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -310,7 +326,7 @@ class _CategoryChip extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : AppColors.inkSoft,
+                    color: selected ? Colors.white : unselectedFg,
                   ),
                 ),
               ],

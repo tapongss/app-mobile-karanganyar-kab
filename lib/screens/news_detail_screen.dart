@@ -36,7 +36,8 @@ class NewsDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          NewsThumb(item: item, height: 200, borderRadius: BorderRadius.circular(20)),
+          NewsThumb(
+              item: item, height: 200, borderRadius: BorderRadius.circular(20)),
           const SizedBox(height: 18),
           Row(
             children: [
@@ -103,13 +104,20 @@ class NewsDetailScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.peach,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? cs.surfaceContainerHighest
+                  : AppColors.peach,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded,
-                    color: AppColors.orangeDeep, size: 20),
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.orangeBright
+                      : AppColors.orangeDeep,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

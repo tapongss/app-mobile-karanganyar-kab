@@ -10,8 +10,20 @@ class DataScreen extends StatelessWidget {
   static const _stats = [
     ('931.000', 'Jiwa', 'Penduduk', Icons.groups_2_outlined, AppColors.orange),
     ('17', 'Kecamatan', 'Wilayah', Icons.map_outlined, AppColors.blue),
-    ('177', 'Desa/Kel.', 'Pemerintahan', Icons.holiday_village_outlined, AppColors.green),
-    ('30', 'OPD', 'Perangkat Daerah', Icons.account_balance_outlined, AppColors.purple),
+    (
+      '177',
+      'Desa/Kel.',
+      'Pemerintahan',
+      Icons.holiday_village_outlined,
+      AppColors.green
+    ),
+    (
+      '30',
+      'OPD',
+      'Perangkat Daerah',
+      Icons.account_balance_outlined,
+      AppColors.purple
+    ),
   ];
 
   static const _bars = [
@@ -195,9 +207,21 @@ class DataScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           for (final link in const [
-            ('Satu Data Karanganyar', 'Katalog data sektoral & statistik daerah', Icons.dataset_outlined),
-            ('APBD & Keuangan Daerah', 'Ringkasan anggaran dan realisasi', Icons.receipt_long_outlined),
-            ('Statistik Sektoral', 'Indikator pembangunan daerah', Icons.query_stats_rounded),
+            (
+              'Satu Data Karanganyar',
+              'Katalog data sektoral & statistik daerah',
+              Icons.dataset_outlined
+            ),
+            (
+              'APBD & Keuangan Daerah',
+              'Ringkasan anggaran dan realisasi',
+              Icons.receipt_long_outlined
+            ),
+            (
+              'Statistik Sektoral',
+              'Indikator pembangunan daerah',
+              Icons.query_stats_rounded
+            ),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -219,11 +243,20 @@ class DataScreen extends StatelessWidget {
                           height: 42,
                           width: 42,
                           decoration: BoxDecoration(
-                            color: AppColors.orangeSoft,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? AppColors.orange.withValues(alpha: 0.18)
+                                    : AppColors.orangeSoft,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(link.$3,
-                              color: AppColors.orangeDeep, size: 21),
+                          child: Icon(
+                            link.$3,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? AppColors.orangeBright
+                                    : AppColors.orangeDeep,
+                            size: 21,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(

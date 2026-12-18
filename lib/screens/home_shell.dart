@@ -108,13 +108,15 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: AppColors.line)),
+        color: isDark ? cs.surface : Colors.white,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
             blurRadius: 18,
             offset: const Offset(0, -4),
           ),
@@ -161,7 +163,14 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.orange : AppColors.inkMuted;
+    final theme = Theme.of(context);
+    final selectedColor = theme.brightness == Brightness.dark
+        ? AppColors.orangeBright
+        : AppColors.orange;
+    final unselectedColor = theme.brightness == Brightness.dark
+        ? theme.colorScheme.onSurfaceVariant
+        : AppColors.inkMuted;
+    final color = selected ? selectedColor : unselectedColor;
     return InkWell(
       onTap: onTap,
       child: Column(

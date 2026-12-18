@@ -4,7 +4,11 @@ import 'app_state.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
-void main() => runApp(const KaranganyarApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppSettings.load();
+  runApp(const KaranganyarApp());
+}
 
 class KaranganyarApp extends StatelessWidget {
   const KaranganyarApp({super.key});

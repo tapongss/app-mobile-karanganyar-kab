@@ -31,8 +31,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String? _error;
 
   static const _months = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
   @override
@@ -108,8 +118,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
       if (mounted) {
-        setState(() =>
-            _error = 'Registrasi gagal. Periksa koneksi lalu coba lagi.');
+        setState(
+            () => _error = 'Registrasi gagal. Periksa koneksi lalu coba lagi.');
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -139,8 +149,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   const Text(
                     'Data diri',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 12),
                   const _FieldLabel('Nama lengkap'),
@@ -166,8 +175,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onTap: _pickBirthDate,
                     decoration: const InputDecoration(
                       hintText: 'Pilih tanggal lahir',
-                      prefixIcon:
-                          Icon(Icons.cake_outlined, size: 20),
+                      prefixIcon: Icon(Icons.cake_outlined, size: 20),
                       suffixIcon: Icon(Icons.calendar_month_outlined, size: 20),
                     ),
                     validator: (_) => _birthDate == null
@@ -193,8 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 24),
                   const Text(
                     'Data akun',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 12),
                   const _FieldLabel('Username'),
@@ -268,7 +275,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       hintText: 'Minimal 8 karakter',
-                      prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+                      prefixIcon:
+                          const Icon(Icons.lock_outline_rounded, size: 20),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscure
@@ -342,20 +350,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFDECEC),
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.red.withValues(alpha: 0.18)
+                            : const Color(0xFFFDECEC),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline_rounded,
-                              size: 18, color: Color(0xFFD33A3A)),
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 18,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? const Color(0xFFFF8A80)
+                                    : const Color(0xFFD33A3A),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               _error!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
-                                color: Color(0xFFD33A3A),
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? const Color(0xFFFF8A80)
+                                    : const Color(0xFFD33A3A),
                                 height: 1.4,
                               ),
                             ),

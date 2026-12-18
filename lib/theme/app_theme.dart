@@ -54,8 +54,10 @@ class AppTheme {
     final cs = base.copyWith(
       primary: AppColors.orange,
       onPrimary: Colors.white,
-      primaryContainer: isLight ? AppColors.orangeSoft : const Color(0xFF4A2415),
-      onPrimaryContainer: isLight ? AppColors.orangeDeep : const Color(0xFFFFC7AC),
+      primaryContainer:
+          isLight ? AppColors.orangeSoft : const Color(0xFF4A2415),
+      onPrimaryContainer:
+          isLight ? AppColors.orangeDeep : const Color(0xFFFFC7AC),
       secondary: AppColors.orangeDeep,
       onSecondary: Colors.white,
       secondaryContainer: isLight ? AppColors.peach : const Color(0xFF3A2116),
@@ -173,7 +175,8 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: isLight ? const Color(0xFFF3F3F7) : const Color(0xFF26262E),
+        backgroundColor:
+            isLight ? const Color(0xFFF3F3F7) : const Color(0xFF26262E),
         selectedColor: AppColors.orange,
         disabledColor: cs.surfaceContainerHighest,
         labelStyle: TextStyle(
@@ -196,7 +199,8 @@ class AppTheme {
         backgroundColor: cs.surface,
         elevation: 0,
         height: 70,
-        indicatorColor: isLight ? AppColors.orangeSoft : const Color(0xFF4A2415),
+        indicatorColor:
+            isLight ? AppColors.orangeSoft : const Color(0xFF4A2415),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);

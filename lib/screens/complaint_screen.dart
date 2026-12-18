@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../data/local_store.dart';
+import '../models/models.dart';
 import '../theme/app_theme.dart';
 
 class ComplaintScreen extends StatefulWidget {
@@ -37,35 +39,61 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+
+    final account = AppSettings.currentAccount.value;
+    final now = DateTime.now();
+    await LocalStore.addComplaint(
+      Complaint(
+        id: now.microsecondsSinceEpoch.toString(),
+        username: account?.username ?? '',
+        name: _name.text.trim(),
+        category: _category,
+        location: _location.text.trim(),
+        message: _message.text.trim(),
+        createdAt: now,
+        status: 'Terkirim',
+      ),
+    );
+    if (!mounted) return;
+
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        icon: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: const BoxDecoration(
-            color: AppColors.orangeSoft,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.check_rounded,
-              color: AppColors.orangeDeep, size: 30),
-        ),
-        title: const Text('Aduan terkirim'),
-        content: const Text(
-          'Terima kasih. Aduan Anda akan diteruskan ke perangkat daerah terkait melalui SAPAMAS GESIT.',
-          textAlign: TextAlign.center,
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(140, 46),
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          icon: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? AppColors.orange.withValues(alpha: 0.18)
+                  : AppColors.orangeSoft,
+              shape: BoxShape.circle,
             ),
-            child: const Text('Selesai'),
+            child: Icon(
+              Icons.check_rounded,
+              color: isDark ? AppColors.orangeBright : AppColors.orangeDeep,
+              size: 30,
+            ),
           ),
-        ],
-      ),
+          title: const Text('Aduan terkirim'),
+          content: const Text(
+            'Terima kasih. Aduan Anda tersimpan di menu Aduan Saya dan akan diteruskan ke perangkat daerah terkait melalui SAPAMAS GESIT.',
+            textAlign: TextAlign.center,
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(140, 46),
+              ),
+              child: const Text('Selesai'),
+            ),
+          ],
+        );
+      },
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -146,8 +174,9 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                     hintText: 'Nama lengkap',
                     prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
                   ),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Nama wajib diisi.' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Nama wajib diisi.'
+                      : null,
                 ),
                 const SizedBox(height: 16),
                 const _Label('Kategori aduan'),
@@ -217,11 +246,20 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
                             height: 40,
                             width: 40,
                             decoration: BoxDecoration(
-                              color: AppColors.orangeSoft,
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.orange.withValues(alpha: 0.18)
+                                  : AppColors.orangeSoft,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.add_a_photo_outlined,
-                                color: AppColors.orangeDeep, size: 20),
+                            child: Icon(
+                              Icons.add_a_photo_outlined,
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.orangeBright
+                                  : AppColors.orangeDeep,
+                              size: 20,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

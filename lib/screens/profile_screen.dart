@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../data/catalog_data.dart';
+import '../data/local_store.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils.dart';
 import 'login_screen.dart';
+import 'my_complaints_screen.dart';
+import 'saved_services_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -58,8 +61,18 @@ class ProfileScreen extends StatelessWidget {
     final account = AppSettings.currentAccount.value;
     if (account == null) return;
     const months = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
     showModalBottomSheet<void>(
       context: context,
@@ -153,11 +166,33 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     _divider(cs),
                     _MenuTile(
+                      icon: Icons.campaign_outlined,
+                      title: 'Aduan saya',
+                      subtitle: 'Riwayat aduan yang Anda kirim',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const MyComplaintsScreen(),
+                        ),
+                      ),
+                    ),
+                    _divider(cs),
+                    _MenuTile(
+                      icon: Icons.bookmark_border_rounded,
+                      title: 'Layanan tersimpan',
+                      subtitle: 'Layanan yang Anda simpan',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const SavedServicesScreen(),
+                        ),
+                      ),
+                    ),
+                    _divider(cs),
+                    _MenuTile(
                       icon: Icons.account_balance_outlined,
                       title: 'Perangkat Daerah',
                       subtitle: 'Daftar OPD & lokasi kantor',
-                      onTap: () => openMaps(
-                          context, 'Pemerintah Kabupaten Karanganyar'),
+                      onTap: () =>
+                          openMaps(context, 'Pemerintah Kabupaten Karanganyar'),
                     ),
                     _divider(cs),
                     _MenuTile(
@@ -215,10 +250,13 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                                 Text(
                                   '${(v * 100).round()}%',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.orangeDeep,
+                                    color: Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? AppColors.orangeBright
+                                        : AppColors.orangeDeep,
                                   ),
                                 ),
                               ],
@@ -281,8 +319,7 @@ class ProfileScreen extends StatelessWidget {
                     for (var i = 0; i < _faq.length; i++) ...[
                       if (i > 0) _divider(cs),
                       ExpansionTile(
-                        tilePadding:
-                            const EdgeInsets.symmetric(horizontal: 16),
+                        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
                         childrenPadding:
                             const EdgeInsets.fromLTRB(16, 0, 16, 14),
                         expandedAlignment: Alignment.centerLeft,
@@ -317,8 +354,15 @@ class ProfileScreen extends StatelessWidget {
                 icon: const Icon(Icons.logout_rounded, size: 19),
                 label: const Text('Keluar aplikasi'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFE04545),
-                  side: const BorderSide(color: Color(0xFFF0C4C4)),
+                  foregroundColor:
+                      Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFFFF8A80)
+                          : const Color(0xFFE04545),
+                  side: BorderSide(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.red.withValues(alpha: 0.45)
+                        : const Color(0xFFF0C4C4),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -370,8 +414,42 @@ class ProfileScreen extends StatelessWidget {
       Divider(height: 1, color: cs.outlineVariant);
 }
 
-class _ProfileHeader extends StatelessWidget {
+class _ProfileHeader extends StatefulWidget {
   const _ProfileHeader();
+
+  @override
+  State<_ProfileHeader> createState() => _ProfileHeaderState();
+}
+
+class _ProfileHeaderState extends State<_ProfileHeader> {
+  int _complaints = 0;
+  int _saved = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    LocalStore.revision.addListener(_onRevision);
+  }
+
+  @override
+  void dispose() {
+    LocalStore.revision.removeListener(_onRevision);
+    super.dispose();
+  }
+
+  void _onRevision() => _load();
+
+  Future<void> _load() async {
+    final username = AppSettings.currentAccount.value?.username ?? '';
+    final complaints = await LocalStore.complaintsFor(username);
+    final saved = await LocalStore.readSavedServices(username);
+    if (!mounted) return;
+    setState(() {
+      _complaints = complaints.length;
+      _saved = saved.length;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -453,9 +531,9 @@ class _ProfileHeader extends StatelessWidget {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  _stat('0', 'Aduan aktif'),
+                  _stat('$_complaints', 'Aduan aktif'),
                   const SizedBox(width: 10),
-                  _stat('0', 'Layanan tersimpan'),
+                  _stat('$_saved', 'Layanan tersimpan'),
                   const SizedBox(width: 10),
                   _stat('1', 'Tahun bersama'),
                 ],
@@ -522,6 +600,7 @@ class _MenuTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -532,10 +611,16 @@ class _MenuTile extends StatelessWidget {
               height: 40,
               width: 40,
               decoration: BoxDecoration(
-                color: AppColors.orangeSoft,
+                color: isDark
+                    ? AppColors.orange.withValues(alpha: 0.18)
+                    : AppColors.orangeSoft,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: AppColors.orangeDeep, size: 20),
+              child: Icon(
+                icon,
+                color: isDark ? AppColors.orangeBright : AppColors.orangeDeep,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(

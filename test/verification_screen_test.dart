@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sakti_karanganyar/app_state.dart';
 import 'package:sakti_karanganyar/data/auth_service.dart';
 import 'package:sakti_karanganyar/models/models.dart';
@@ -23,7 +24,10 @@ void main() {
         isRegistration: isRegistration,
       );
 
-  setUp(AppSettings.signOut);
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AppSettings.signOut();
+  });
   tearDown(AppSettings.signOut);
 
   Future<void> pumpScreen(WidgetTester tester, AuthChallenge c) async {

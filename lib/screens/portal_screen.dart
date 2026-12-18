@@ -42,8 +42,7 @@ class PortalScreen extends StatelessWidget {
           children: [
             for (final c in PortalCategory.values)
               _PortalList(
-                items:
-                    portalItems.where((p) => p.category == c).toList(),
+                items: portalItems.where((p) => p.category == c).toList(),
               ),
           ],
         ),

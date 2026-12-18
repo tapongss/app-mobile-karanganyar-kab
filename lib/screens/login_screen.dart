@@ -100,6 +100,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = isDark ? AppColors.orangeBright : AppColors.orangeDeep;
     final size = MediaQuery.sizeOf(context);
     final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
@@ -109,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final cardTop = headerHeight - 30;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? theme.scaffoldBackgroundColor : Colors.white,
       resizeToAvoidBottomInset: false,
       body: SizedBox.expand(
         child: Stack(
@@ -154,12 +158,13 @@ class _LoginScreenState extends State<LoginScreen> {
               top: cardTop,
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? cs.surface : Colors.white,
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(28)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.07),
+                      color:
+                          Colors.black.withValues(alpha: isDark ? 0.3 : 0.07),
                       blurRadius: 26,
                       offset: const Offset(0, -6),
                     ),
@@ -195,11 +200,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                     controller: _identifier,
                                     textInputAction: TextInputAction.next,
                                     autocorrect: false,
-                                    style: const TextStyle(
+                                    style: TextStyle(
+                                      color: cs.onSurface,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
                                     ),
                                     decoration: _inputDecoration(
+                                      context,
                                       hint: 'Masukkan username atau email',
                                       icon: Icons.person_outline_rounded,
                                     ),
@@ -216,11 +223,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                     obscureText: _obscure,
                                     textInputAction: TextInputAction.done,
                                     onFieldSubmitted: (_) => _submit(),
-                                    style: const TextStyle(
+                                    style: TextStyle(
+                                      color: cs.onSurface,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w500,
                                     ),
                                     decoration: _inputDecoration(
+                                      context,
                                       hint: 'Masukkan Kata sandi',
                                       icon: Icons.lock_outline_rounded,
                                       suffix: IconButton(
@@ -231,7 +240,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                               ? Icons.visibility_outlined
                                               : Icons.visibility_off_outlined,
                                           size: 16,
-                                          color: AppColors.inkMuted,
+                                          color: isDark
+                                              ? cs.onSurfaceVariant
+                                              : AppColors.inkMuted,
                                         ),
                                         splashRadius: 18,
                                         padding: EdgeInsets.zero,
@@ -247,7 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     child: TextButton(
                                       onPressed: _forgotPassword,
                                       style: TextButton.styleFrom(
-                                        foregroundColor: AppColors.orangeDeep,
+                                        foregroundColor: accent,
                                         minimumSize: const Size(0, 28),
                                         padding: EdgeInsets.zero,
                                         tapTargetSize:
@@ -314,34 +325,40 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  InputDecoration _inputDecoration({
+  InputDecoration _inputDecoration(
+    BuildContext context, {
     required String hint,
     required IconData icon,
     Widget? suffix,
   }) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final muted = isDark ? cs.onSurfaceVariant : AppColors.inkMuted;
+    final borderColor = isDark ? cs.outlineVariant : AppColors.cardBorder;
     const radius = BorderRadius.all(Radius.circular(9));
     return InputDecoration(
       isDense: true,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: isDark ? cs.surfaceContainerHighest : Colors.white,
       hintText: hint,
-      hintStyle: const TextStyle(
+      hintStyle: TextStyle(
         fontSize: 11.5,
-        color: AppColors.inkMuted,
+        color: muted,
         fontWeight: FontWeight.w400,
       ),
-      prefixIcon: Icon(icon, size: 17, color: AppColors.inkMuted),
+      prefixIcon: Icon(icon, size: 17, color: muted),
       prefixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 38),
       suffixIcon: suffix,
       suffixIconConstraints: const BoxConstraints(minWidth: 38, minHeight: 38),
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
-      border: const OutlineInputBorder(
+      border: OutlineInputBorder(
         borderRadius: radius,
-        borderSide: BorderSide(color: AppColors.cardBorder),
+        borderSide: BorderSide(color: borderColor),
       ),
-      enabledBorder: const OutlineInputBorder(
+      enabledBorder: OutlineInputBorder(
         borderRadius: radius,
-        borderSide: BorderSide(color: AppColors.cardBorder),
+        borderSide: BorderSide(color: borderColor),
       ),
       focusedBorder: const OutlineInputBorder(
         borderRadius: radius,
@@ -405,11 +422,14 @@ class _SegmentedTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       height: 42,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F1F4),
+        color: isDark ? cs.surfaceContainerHighest : const Color(0xFFF1F1F4),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -439,6 +459,9 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -446,12 +469,14 @@ class _Segment extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
+          color: selected
+              ? (isDark ? cs.surface : Colors.white)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
+                    color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -464,7 +489,9 @@ class _Segment extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            color: selected ? AppColors.orange : AppColors.inkSoft,
+            color: selected
+                ? (isDark ? AppColors.orangeBright : AppColors.orange)
+                : (isDark ? cs.onSurfaceVariant : AppColors.inkSoft),
           ),
         ),
       ),
@@ -480,10 +507,10 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w700,
-        color: AppColors.ink,
+        color: Theme.of(context).colorScheme.onSurface,
       ),
     );
   }
@@ -495,23 +522,26 @@ class _ErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final errorColor = isDark ? const Color(0xFFFF8A80) : AppColors.red;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
       decoration: BoxDecoration(
-        color: AppColors.redSoft,
+        color:
+            isDark ? AppColors.red.withValues(alpha: 0.18) : AppColors.redSoft,
         borderRadius: BorderRadius.circular(9),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded,
-              size: 15, color: AppColors.red),
+          Icon(Icons.error_outline_rounded, size: 15, color: errorColor),
           const SizedBox(width: 7),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
-                color: AppColors.red,
+                color: errorColor,
                 height: 1.35,
                 fontWeight: FontWeight.w500,
               ),
@@ -528,14 +558,15 @@ class _PrivacyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurfaceVariant;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 1),
-          child: Icon(Icons.verified_user_outlined,
-              size: 12, color: AppColors.inkMuted),
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(Icons.verified_user_outlined, size: 12, color: muted),
         ),
         const SizedBox(width: 5),
         Flexible(
@@ -545,7 +576,7 @@ class _PrivacyNote extends StatelessWidget {
             style: TextStyle(
               fontSize: 9,
               height: 1.45,
-              color: AppColors.inkMuted.withValues(alpha: 0.95),
+              color: muted.withValues(alpha: 0.95),
             ),
           ),
         ),
